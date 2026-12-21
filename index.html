@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualLeaf — Bilingual Public Domain Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Serif+SC:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-cream: #fdfbf7;
+      --paper-sepia: #f5ebd6;
+      --card-white: #ffffff;
+      --accent-terracotta: #d97736;
+      --accent-terracotta-hover: #be6325;
+      --accent-soft: #fdf2ea;
+      --done-bg: #eef5ef;
+      --done-text: #2f693e;
+      --text-primary: #241d18;
+      --text-secondary: #5c5149;
+      --text-muted: #7d7066;
+      --border-warm: #eadfd3;
+      --shadow-card: 0 4px 16px rgba(36, 29, 24, 0.05);
+      --shadow-hover: 0 10px 26px rgba(36, 29, 24, 0.09);
+      --font-serif: "Newsreader", "Noto Serif SC", Georgia, "Times New Roman", serif;
+      --reader-font-size: 1.15rem;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-cream);
+      color: var(--text-primary);
+      font-family: var(--font-serif);
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+    }
+
+    .brand-title span {
+      color: var(--accent-terracotta);
+    }
+
+    .brand-subtitle {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+    }
+
+    .lang-toggle {
+      background-color: var(--card-white);
+      color: var(--text-primary);
+      border: 1.5px solid var(--accent-terracotta);
+      border-radius: 999px;
+      padding: 0.55rem 1.15rem;
+      font-family: var(--font-serif);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-toggle:hover,
+    .lang-toggle:focus-visible {
+      background-color: var(--accent-terracotta);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .progress-banner {
+      margin-top: 1.25rem;
+      background-color: var(--card-white);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 0.85rem 1.1rem;
+      box-shadow: 0 2px 8px rgba(36, 29, 24, 0.03);
+    }
+
+    .progress-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      background-color: var(--accent-soft);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--accent-terracotta);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .controls {
+      margin-top: 1.35rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .search-label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.45rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.85rem 1.1rem;
+      background-color: var(--card-white);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--text-primary);
+      box-shadow: 0 2px 8px rgba(36, 29, 24, 0.03);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-terracotta);
+      box-shadow: 0 0 0 3px rgba(217, 119, 54, 0.16);
+    }
+
+    .results-meta {
+      margin-top: 0.65rem;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .story-card {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      text-align: left;
+    }
+
+    .story-card:hover,
+    .story-card:focus-visible {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--accent-terracotta);
+      outline: none;
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .grade-badge {
+      display: inline-block;
+      background-color: var(--accent-soft);
+      color: var(--accent-terracotta-hover);
+      border-radius: 6px;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+
+    .status-badge {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .status-badge.reading {
+      background-color: #f6f1eb;
+      color: var(--text-secondary);
+    }
+
+    .status-badge.completed {
+      background-color: var(--done-bg);
+      color: var(--done-text);
+    }
+
+    .story-title {
+      margin: 0 0 0.35rem;
+      font-size: 1.35rem;
+      font-weight: 600;
+      line-height: 1.3;
+      color: var(--text-primary);
+    }
+
+    .story-author {
+      margin: 0 0 0.7rem;
+      font-size: 0.95rem;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .story-summary {
+      margin: 0;
+      font-size: 0.98rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .read-link {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--accent-terracotta);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .empty-state {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-warm);
+      border-radius: 12px;
+      padding: 2.2rem 1.5rem;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 1.05rem;
+    }
+
+    /* Reader View */
+    .reader-view {
+      background-color: var(--card-white);
+      border: 1px solid var(--border-warm);
+      border-radius: 14px;
+      padding: 2rem 1.75rem 2.5rem;
+      box-shadow: var(--shadow-card);
+      transition: background-color 0.2s ease;
+    }
+
+    .reader-view.sepia {
+      background-color: var(--paper-sepia);
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .comfort-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .tool-btn {
+      background-color: var(--card-white);
+      color: var(--text-primary);
+      border: 1px solid var(--border-warm);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-family: var(--font-serif);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .tool-btn:hover,
+    .tool-btn:focus-visible {
+      border-color: var(--accent-terracotta);
+      outline: none;
+    }
+
+    .tool-btn.active {
+      background-color: var(--accent-terracotta);
+      border-color: var(--accent-terracotta);
+      color: #ffffff;
+    }
+
+    .back-btn {
+      background-color: var(--accent-soft);
+      color: var(--accent-terracotta-hover);
+      border: 1px solid rgba(217, 119, 54, 0.35);
+      border-radius: 8px;
+      padding: 0.5rem 0.95rem;
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .back-btn:hover,
+    .back-btn:focus-visible {
+      background-color: var(--accent-terracotta);
+      color: #ffffff;
+      outline: none;
+    }
+
+    .reader-header {
+      margin-top: 1.5rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--border-warm);
+    }
+
+    .reader-title {
+      margin: 0.35rem 0 0.4rem;
+      font-size: clamp(1.75rem, 3.5vw, 2.35rem);
+      font-weight: 600;
+      line-height: 1.25;
+    }
+
+    .reader-author {
+      margin: 0;
+      font-size: 1.05rem;
+      font-style: italic;
+      color: var(--text-secondary);
+    }
+
+    .reader-body {
+      margin-top: 1.5rem;
+      font-size: var(--reader-font-size);
+      line-height: 1.85;
+      color: var(--text-primary);
+    }
+
+    .reader-body p {
+      margin: 0 0 1.25rem;
+    }
+
+    .reader-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .bilingual-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.35rem;
+      padding: 1rem 0;
+      border-bottom: 1px dashed var(--border-warm);
+    }
+
+    .bilingual-row:last-child {
+      border-bottom: none;
+    }
+
+    .bilingual-col-en,
+    .bilingual-col-zh {
+      margin: 0;
+    }
+
+    @media (max-width: 720px) {
+      .bilingual-row {
+        grid-template-columns: 1fr;
+        gap: 0.65rem;
+      }
+    }
+
+    /* Vocabulary Section */
+    .vocab-section {
+      margin-top: 2rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid var(--border-warm);
+    }
+
+    .vocab-heading {
+      margin: 0 0 0.9rem;
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .vocab-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .vocab-card {
+      background-color: var(--bg-cream);
+      border: 1px solid var(--border-warm);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+    }
+
+    .vocab-term {
+      margin: 0 0 0.25rem;
+      font-size: 1.02rem;
+      font-weight: 600;
+      color: var(--accent-terracotta-hover);
+    }
+
+    .vocab-def {
+      margin: 0;
+      font-size: 0.95rem;
+      line-height: 1.55;
+      color: var(--text-secondary);
+    }
+
+    .reader-footer {
+      margin-top: 2rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-warm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .complete-btn {
+      background-color: var(--accent-soft);
+      color: var(--accent-terracotta-hover);
+      border: 1px solid var(--accent-terracotta);
+      border-radius: 8px;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-serif);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .complete-btn.done {
+      background-color: var(--done-bg);
+      border-color: var(--done-text);
+      color: var(--done-text);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 1.25rem 1rem 3rem;
+      }
+
+      .reader-view {
+        padding: 1.4rem 1.15rem 1.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1 class="brand-title">Dual<span>Leaf</span></h1>
+        <p id="siteSubtitle" class="brand-subtitle"></p>
+      </div>
+      <button id="langToggle" type="button" class="lang-toggle"></button>
+    </header>
+
+    <main id="listView">
+      <section class="progress-banner" aria-label="Reading progress">
+        <div class="progress-top">
+          <span id="progressText"></span>
+          <span id="progressPercent"></span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+      </section>
+
+      <section class="controls" aria-label="Story search">
+        <label id="searchLabel" for="searchInput" class="search-label"></label>
+        <input
+          id="searchInput"
+          type="search"
+          class="search-input"
+          autocomplete="off"
+        />
+        <div id="resultsMeta" class="results-meta" aria-live="polite"></div>
+      </section>
+
+      <section id="storyGrid" class="story-grid" aria-live="polite"></section>
+    </main>
+
+    <article id="readerView" class="reader-view hidden" aria-live="polite">
+      <div class="reader-toolbar">
+        <button id="backBtn" type="button" class="back-btn"></button>
+        <div class="comfort-bar" role="group" aria-label="Reading comfort controls">
+          <button id="layoutModeBtn" type="button" class="tool-btn"></button>
+          <button id="fontSmallerBtn" type="button" class="tool-btn">A-</button>
+          <button id="fontLargerBtn" type="button" class="tool-btn">A+</button>
+          <button id="paperModeBtn" type="button" class="tool-btn"></button>
+        </div>
+      </div>
+
+      <div class="reader-header">
+        <div class="card-badges">
+          <span id="readerGrade" class="grade-badge"></span>
+          <span id="readerStatus" class="status-badge"></span>
+        </div>
+        <h2 id="readerTitle" class="reader-title"></h2>
+        <p id="readerAuthor" class="reader-author"></p>
+      </div>
+
+      <div id="readerBody" class="reader-body"></div>
+
+      <section id="vocabSection" class="vocab-section hidden" aria-labelledby="vocabHeading">
+        <h3 id="vocabHeading" class="vocab-heading"></h3>
+        <div id="vocabGrid" class="vocab-grid"></div>
+      </section>
+
+      <div class="reader-footer">
+        <button id="markCompleteBtn" type="button" class="complete-btn"></button>
+      </div>
+    </article>
+  </div>
+
+  <script src="stories.js"></script>
+  <script>
+    const STORAGE_KEY = "dualleaf_progress_v2";
+
+    const UI_TEXT = {
+      en: {
+        pageTitle: "DualLeaf — Bilingual Public Domain Stories",
+        subtitle: "Public domain short stories for Grades 8–12 · English & Simplified Chinese",
+        toggleBtn: "切换到简体中文",
+        searchLabel: "Search stories",
+        searchPlaceholder: "Search by title, author, or story text...",
+        readStory: "Read story",
+        backToList: "← Back to all stories",
+        noResults: "No stories matched your search.",
+        sideBySideBtn: "Side-by-Side",
+        singleLangBtn: "Single Language",
+        sepiaBtn: "Soft Sepia",
+        creamBtn: "Warm Cream",
+        vocabHeading: "Key Vocabulary",
+        statusReading: "Started",
+        statusCompleted: "Completed",
+        markCompleted: "Mark as Completed",
+        markedCompleted: "Completed ✓",
+        progressLabel: (done, total) => `${done} of ${total} stories completed`,
+        countLabel: (shown, total) =>
+          shown === total
+            ? `Showing ${total} public domain ${total === 1 ? "story" : "stories"}`
+            : `Showing ${shown} of ${total} ${total === 1 ? "story" : "stories"}`
+      },
+      zh: {
+        pageTitle: "DualLeaf — 中英双语公版短篇故事",
+        subtitle: "面向 8–12 年级的公版短篇故事 · 英文与简体中文对照切换",
+        toggleBtn: "Switch to English",
+        searchLabel: "搜索故事",
+        searchPlaceholder: "按标题、作者或故事正文搜索...",
+        readStory: "阅读全文",
+        backToList: "← 返回故事列表",
+        noResults: "没有找到符合条件的短篇故事。",
+        sideBySideBtn: "双语对照",
+        singleLangBtn: "单语阅读",
+        sepiaBtn: "护眼羊皮纸",
+        creamBtn: "暖奶油纸",
+        vocabHeading: "核心词汇",
+        statusReading: "已开始",
+        statusCompleted: "已完成",
+        markCompleted: "标记为已完成",
+        markedCompleted: "已完成 ✓",
+        progressLabel: (done, total) => `已完成 ${done} / ${total} 篇故事`,
+        countLabel: (shown, total) =>
+          shown === total
+            ? `共显示 ${total} 篇公版故事`
+            : `显示 ${shown} / ${total} 篇故事`
+      }
+    };
+
+    let currentLang = "en";
+    let activeStoryId = null;
+    let sideBySideMode = false;
+    let sepiaMode = false;
+    let fontSizeRem = 1.15;
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return { started: [], completed: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          started: Array.isArray(parsed.started) ? parsed.started : [],
+          completed: Array.isArray(parsed.completed) ? parsed.completed : []
+        };
+      } catch {
+        return { started: [], completed: [] };
+      }
+    }
+
+    let progress = loadProgress();
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch {
+        // Ignore storage quota or private mode errors
+      }
+    }
+
+    function markStarted(storyId) {
+      if (!progress.started.includes(storyId)) {
+        progress.started.push(storyId);
+        saveProgress();
+      }
+    }
+
+    function toggleCompleted(storyId) {
+      const idx = progress.completed.indexOf(storyId);
+      if (idx === -1) {
+        progress.completed.push(storyId);
+      } else {
+        progress.completed.splice(idx, 1);
+      }
+      saveProgress();
+    }
+
+    const siteSubtitleEl = document.getElementById("siteSubtitle");
+    const langToggleEl = document.getElementById("langToggle");
+    const progressTextEl = document.getElementById("progressText");
+    const progressPercentEl = document.getElementById("progressPercent");
+    const progressFillEl = document.getElementById("progressFill");
+    const searchLabelEl = document.getElementById("searchLabel");
+    const searchInputEl = document.getElementById("searchInput");
+    const resultsMetaEl = document.getElementById("resultsMeta");
+    const storyGridEl = document.getElementById("storyGrid");
+    const listViewEl = document.getElementById("listView");
+    const readerViewEl = document.getElementById("readerView");
+    const backBtnEl = document.getElementById("backBtn");
+    const layoutModeBtnEl = document.getElementById("layoutModeBtn");
+    const fontSmallerBtnEl = document.getElementById("fontSmallerBtn");
+    const fontLargerBtnEl = document.getElementById("fontLargerBtn");
+    const paperModeBtnEl = document.getElementById("paperModeBtn");
+    const readerGradeEl = document.getElementById("readerGrade");
+    const readerStatusEl = document.getElementById("readerStatus");
+    const readerTitleEl = document.getElementById("readerTitle");
+    const readerAuthorEl = document.getElementById("readerAuthor");
+    const readerBodyEl = document.getElementById("readerBody");
+    const vocabSectionEl = document.getElementById("vocabSection");
+    const vocabHeadingEl = document.getElementById("vocabHeading");
+    const vocabGridEl = document.getElementById("vocabGrid");
+    const markCompleteBtnEl = document.getElementById("markCompleteBtn");
+
+    function renderProgress() {
+      const t = UI_TEXT[currentLang];
+      const total = DUALLEAF_STORIES.length;
+      const done = DUALLEAF_STORIES.filter((s) => progress.completed.includes(s.id)).length;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      progressTextEl.textContent = t.progressLabel(done, total);
+      progressPercentEl.textContent = `${pct}%`;
+      progressFillEl.style.width = `${pct}%`;
+    }
+
+    function getFilteredStories() {
+      const query = searchInputEl.value.trim().toLowerCase();
+      if (!query) return DUALLEAF_STORIES;
+
+      return DUALLEAF_STORIES.filter((story) => {
+        const title = (story.title[currentLang] || "").toLowerCase();
+        const author = (story.author[currentLang] || "").toLowerCase();
+        const summary = (story.summary[currentLang] || "").toLowerCase();
+        const body = (story.paragraphs[currentLang] || []).join(" ").toLowerCase();
+        return (
+          title.includes(query) ||
+          author.includes(query) ||
+          summary.includes(query) ||
+          body.includes(query)
+        );
+      });
+    }
+
+    function renderList() {
+      const t = UI_TEXT[currentLang];
+      renderProgress();
+      const filtered = getFilteredStories();
+      resultsMetaEl.textContent = t.countLabel(filtered.length, DUALLEAF_STORIES.length);
+      storyGridEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "empty-state";
+        empty.textContent = t.noResults;
+        storyGridEl.appendChild(empty);
+        return;
+      }
+
+      filtered.forEach((story) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "story-card";
+        card.addEventListener("click", () => openStory(story.id));
+
+        const topDiv = document.createElement("div");
+
+        const badgesDiv = document.createElement("div");
+        badgesDiv.className = "card-badges";
+
+        const badge = document.createElement("span");
+        badge.className = "grade-badge";
+        badge.textContent = story.gradeBand[currentLang];
+        badgesDiv.appendChild(badge);
+
+        if (progress.completed.includes(story.id)) {
+          const doneBadge = document.createElement("span");
+          doneBadge.className = "status-badge completed";
+          doneBadge.textContent = t.statusCompleted;
+          badgesDiv.appendChild(doneBadge);
+        } else if (progress.started.includes(story.id)) {
+          const startedBadge = document.createElement("span");
+          startedBadge.className = "status-badge reading";
+          startedBadge.textContent = t.statusReading;
+          badgesDiv.appendChild(startedBadge);
+        }
+
+        const titleEl = document.createElement("h2");
+        titleEl.className = "story-title";
+        titleEl.textContent = story.title[currentLang];
+
+        const authorEl = document.createElement("p");
+        authorEl.className = "story-author";
+        authorEl.textContent = story.author[currentLang];
+
+        const summaryEl = document.createElement("p");
+        summaryEl.className = "story-summary";
+        summaryEl.textContent = story.summary[currentLang];
+
+        topDiv.append(badgesDiv, titleEl, authorEl, summaryEl);
+
+        const actionEl = document.createElement("span");
+        actionEl.className = "read-link";
+        actionEl.textContent = `${t.readStory} →`;
+
+        card.append(topDiv, actionEl);
+        storyGridEl.appendChild(card);
+      });
+    }
+
+    function applyComfortStyles() {
+      const t = UI_TEXT[currentLang];
+      readerBodyEl.style.setProperty("--reader-font-size", `${fontSizeRem}rem`);
+      readerViewEl.classList.toggle("sepia", sepiaMode);
+
+      layoutModeBtnEl.textContent = sideBySideMode ? t.singleLangBtn : t.sideBySideBtn;
+      layoutModeBtnEl.classList.toggle("active", sideBySideMode);
+
+      paperModeBtnEl.textContent = sepiaMode ? t.creamBtn : t.sepiaBtn;
+      paperModeBtnEl.classList.toggle("active", sepiaMode);
+    }
+
+    function renderVocabulary(story) {
+      const t = UI_TEXT[currentLang];
+      const items = Array.isArray(story.vocabulary) ? story.vocabulary : [];
+
+      if (items.length === 0) {
+        vocabSectionEl.classList.add("hidden");
+        vocabGridEl.innerHTML = "";
+        return;
+      }
+
+      vocabSectionEl.classList.remove("hidden");
+      vocabHeadingEl.textContent = t.vocabHeading;
+      vocabGridEl.innerHTML = "";
+
+      items.forEach((entry) => {
+        const card = document.createElement("div");
+        card.className = "vocab-card";
+
+        const termEl = document.createElement("p");
+        termEl.className = "vocab-term";
+        termEl.textContent = entry.term[currentLang] || entry.term.en || "";
+
+        const defEl = document.createElement("p");
+        defEl.className = "vocab-def";
+        defEl.textContent = entry.definition[currentLang] || entry.definition.en || "";
+
+        card.append(termEl, defEl);
+        vocabGridEl.appendChild(card);
+      });
+    }
+
+    function renderReader() {
+      const story = DUALLEAF_STORIES.find((item) => item.id === activeStoryId);
+      if (!story) {
+        showList();
+        return;
+      }
+
+      const t = UI_TEXT[currentLang];
+      backBtnEl.textContent = t.backToList;
+      readerGradeEl.textContent = story.gradeBand[currentLang];
+
+      const isDone = progress.completed.includes(story.id);
+      readerStatusEl.className = isDone ? "status-badge completed" : "status-badge reading";
+      readerStatusEl.textContent = isDone ? t.statusCompleted : t.statusReading;
+
+      readerTitleEl.textContent = story.title[currentLang];
+      readerAuthorEl.textContent = story.author[currentLang];
+
+      applyComfortStyles();
+
+      readerBodyEl.innerHTML = "";
+      const enParas = story.paragraphs.en || [];
+      const zhParas = story.paragraphs.zh || [];
+
+      if (sideBySideMode) {
+        const count = Math.max(enParas.length, zhParas.length);
+        for (let i = 0; i < count; i += 1) {
+          const row = document.createElement("div");
+          row.className = "bilingual-row";
+
+          const enCol = document.createElement("p");
+          enCol.className = "bilingual-col-en";
+          enCol.lang = "en";
+          enCol.textContent = enParas[i] || "";
+
+          const zhCol = document.createElement("p");
+          zhCol.className = "bilingual-col-zh";
+          zhCol.lang = "zh-CN";
+          zhCol.textContent = zhParas[i] || "";
+
+          row.append(enCol, zhCol);
+          readerBodyEl.appendChild(row);
+        }
+      } else {
+        (story.paragraphs[currentLang] || []).forEach((paraText) => {
+          const p = document.createElement("p");
+          p.textContent = paraText;
+          readerBodyEl.appendChild(p);
+        });
+      }
+
+      renderVocabulary(story);
+
+      markCompleteBtnEl.textContent = isDone ? t.markedCompleted : t.markCompleted;
+      markCompleteBtnEl.classList.toggle("done", isDone);
+    }
+
+    function openStory(storyId) {
+      activeStoryId = storyId;
+      markStarted(storyId);
+      listViewEl.classList.add("hidden");
+      readerViewEl.classList.remove("hidden");
+      renderReader();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showList() {
+      activeStoryId = null;
+      readerViewEl.classList.add("hidden");
+      listViewEl.classList.remove("hidden");
+      renderList();
+    }
+
+    function applyLanguage() {
+      const t = UI_TEXT[currentLang];
+      document.documentElement.lang = currentLang === "zh" ? "zh-CN" : "en";
+      document.title = t.pageTitle;
+      siteSubtitleEl.textContent = t.subtitle;
+      langToggleEl.textContent = t.toggleBtn;
+      searchLabelEl.textContent = t.searchLabel;
+      searchInputEl.placeholder = t.searchPlaceholder;
+
+      if (activeStoryId) {
+        renderReader();
+      } else {
+        renderList();
+      }
+    }
+
+    langToggleEl.addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "zh" : "en";
+      applyLanguage();
+    });
+
+    searchInputEl.addEventListener("input", () => {
+      if (!activeStoryId) {
+        renderList();
+      }
+    });
+
+    backBtnEl.addEventListener("click", showList);
+
+    layoutModeBtnEl.addEventListener("click", () => {
+      sideBySideMode = !sideBySideMode;
+      renderReader();
+    });
+
+    fontSmallerBtnEl.addEventListener("click", () => {
+      fontSizeRem = Math.max(0.95, Number((fontSizeRem - 0.1).toFixed(2)));
+      applyComfortStyles();
+    });
+
+    fontLargerBtnEl.addEventListener("click", () => {
+      fontSizeRem = Math.min(1.55, Number((fontSizeRem + 0.1).toFixed(2)));
+      applyComfortStyles();
+    });
+
+    paperModeBtnEl.addEventListener("click", () => {
+      sepiaMode = !sepiaMode;
+      applyComfortStyles();
+    });
+
+    markCompleteBtnEl.addEventListener("click", () => {
+      if (!activeStoryId) return;
+      toggleCompleted(activeStoryId);
+      renderReader();
+    });
+
+    applyLanguage();
+  </script>
+</body>
+</html>
